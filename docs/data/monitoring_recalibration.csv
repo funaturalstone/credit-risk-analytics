@@ -1,0 +1,3 @@
+model,fit_loans_issued,test_loans_issued,test_loans,actual_pct,predicted_before_pct,predicted_after_pct,ratio_before,ratio_after,status_after
+Logistic Regression,2015-01 to 2015-06,2015-07 to 2016-01,10936,14.57,11.74,14.21,1.24,1.025,GREEN
+XGBoost,2015-01 to 2015-06,2015-07 to 2016-01,10936,14.57,11.46,14.07,1.271,1.035,GREEN

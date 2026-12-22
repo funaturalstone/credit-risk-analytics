@@ -1,0 +1,7 @@
+model,period,loans,defaults,last_issue_month,actual_pct,predicted_pct,actual_to_predicted,calibration_status,gini,gini_status
+Logistic Regression,Benchmark,4019,509,2014-12,12.66,13.03,0.972,GREEN,0.3164,GREEN
+XGBoost,Benchmark,4019,509,2014-12,12.66,12.93,0.979,GREEN,0.2993,GREEN
+Logistic Regression,2015,16808,2469,2015-12,14.69,12.03,1.221,AMBER,0.356,GREEN
+XGBoost,2015,16808,2469,2015-12,14.69,11.8,1.245,AMBER,0.333,GREEN
+Logistic Regression,2016,1368,206,2016-01,15.06,11.54,1.304,RED,0.4398,GREEN
+XGBoost,2016,1368,206,2016-01,15.06,11.19,1.346,RED,0.4059,GREEN

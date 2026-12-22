@@ -9,6 +9,7 @@
 # Allow small sample data and dashboard data
 !data/sample/*.csv
 !docs/data/*.csv
+!docs/powerbi/*.xlsx
 
 # Output files
 outputs/

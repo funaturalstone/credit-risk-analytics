@@ -1,0 +1,11 @@
+period,ranked_by,loans,gini,actual_to_predicted
+Benchmark,Interest rate alone,4019,0.2907,
+Benchmark,Logistic Regression,4019,0.3164,0.972
+Benchmark,XGBoost,4019,0.2993,0.979
+Benchmark,"Logistic Regression, no lender-set inputs",4019,0.2605,0.977
+Benchmark,"XGBoost, no lender-set inputs",4019,0.2463,0.984
+2015,Interest rate alone,16808,0.3567,
+2015,Logistic Regression,16808,0.356,1.221
+2015,XGBoost,16808,0.333,1.245
+2015,"Logistic Regression, no lender-set inputs",16808,0.2688,1.095
+2015,"XGBoost, no lender-set inputs",16808,0.2485,1.099

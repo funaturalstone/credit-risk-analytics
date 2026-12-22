@@ -1,0 +1,28 @@
+check,column,rule,rows_checked,failed,failed_pct,result,treatment
+Uniqueness,all,No fully duplicated rows,80000,0,0.0,PASS,None needed
+Uniqueness,id,Loan id is unique,80000,0,0.0,PASS,None needed
+Validity,loan_status,Fully Paid or Charged Off,80000,0,0.0,PASS,None needed
+Validity,issue_d,Date can be read,80000,0,0.0,PASS,None needed
+Validity,term,36 or 60 months,80000,0,0.0,PASS,None needed
+Validity,fico_range_low,FICO between 300 and 850,80000,0,0.0,PASS,None needed
+Validity,int_rate,Between 0 and 40%,80000,0,0.0,PASS,None needed
+Validity,annual_inc,Income above 0,80000,15,0.019,REVIEW,"Keep, review"
+Validity,dti,DTI at most 100,80000,34,0.042,REVIEW,"Keep, review"
+Validity,revol_util,Utilisation at most 100%,80000,274,0.342,REVIEW,"Keep, possible over-limit"
+Consistency,fico_range_high,High end is not below low end,80000,0,0.0,PASS,None needed
+Consistency,funded_amnt,Funded in full,80000,123,0.154,REVIEW,"Keep, review"
+Consistency,installment,Within 2% of the payment formula,80000,146,0.182,REVIEW,"Keep, review"
+Completeness,emp_length,No missing values,80000,4669,5.836,ATTENTION,Impute
+Completeness,mort_acc,No missing values,80000,2797,3.496,REVIEW,Impute
+Completeness,revol_util,No missing values,80000,47,0.059,REVIEW,Impute
+Completeness,dti,No missing values,80000,15,0.019,REVIEW,Impute
+Completeness,annual_inc,No missing values,80000,0,0.0,PASS,None needed
+Completeness,fico_range_low,No missing values,80000,0,0.0,PASS,None needed
+Completeness,fico_range_high,No missing values,80000,0,0.0,PASS,None needed
+Completeness,loan_amnt,No missing values,80000,0,0.0,PASS,None needed
+Completeness,installment,No missing values,80000,0,0.0,PASS,None needed
+Completeness,int_rate,No missing values,80000,0,0.0,PASS,None needed
+Completeness,open_acc,No missing values,80000,0,0.0,PASS,None needed
+Completeness,pub_rec,No missing values,80000,0,0.0,PASS,None needed
+Completeness,purpose,No missing values,80000,0,0.0,PASS,None needed
+Completeness,home_ownership,No missing values,80000,0,0.0,PASS,None needed

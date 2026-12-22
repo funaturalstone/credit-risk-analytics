@@ -13,7 +13,7 @@ import pandas as pd
 COLUMNS = [
     "id", "loan_amnt", "term", "int_rate", "grade", "sub_grade", "purpose",
     "annual_inc", "dti", "fico_range_low", "fico_range_high",
-    "total_pymnt", "loan_status",
+    "total_pymnt", "loan_status", "issue_d",
 ]
 
 csv_path = Path(sys.argv[1] if len(sys.argv) > 1 else "data/lending_club_80k.csv")
@@ -21,6 +21,8 @@ db_path = Path("data/lending_club.db")
 
 df = pd.read_csv(csv_path, usecols=COLUMNS)
 df["term"] = df["term"].str.strip()          # " 36 months" -> "36 months"
+# Dates are stored as Excel day numbers: 41852 -> "2014-08-01"
+df["issue_d"] = pd.to_datetime(df["issue_d"], unit="D", origin="1899-12-30").dt.strftime("%Y-%m-%d")
 
 with sqlite3.connect(db_path) as con:
     df.to_sql("loans", con, if_exists="replace", index=False)

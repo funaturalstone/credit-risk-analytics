@@ -59,6 +59,25 @@ On the held-out test set:
 
 **Correction:** the first version of this project counted the principal saved by rejecting a bad loan as a gain, on top of the loss already counted for approving it. That double counting made "reject everything" look almost as profitable as the model ($2,409 vs $2,539 per loan). The numbers above use the corrected definition.
 
+## Model monitoring
+
+A model that worked last year can quietly go wrong. This part freezes models trained on loans issued up to 2014 and checks them on loans issued from 2015 to 2018, using common credit model monitoring measures. It is a separate experiment from the results above, which use a random split.
+
+![Monitoring dashboard](docs/monitoring_dashboard.png)
+
+- **Ranking still works:** yearly Gini never falls more than 10% below the benchmark, and score PSI stays below 0.10.
+- **Risk is underestimated:** on 36-month loans that ran their full term, predictions matched the benchmark sample, but 14.7% of 2015 loans defaulted against 12.0% predicted (Logistic Regression).
+- **Action:** recalibrate, not rebuild. One adjustment learned on early 2015 loans moves the prediction for the following months from 11.7% to 14.2%, against 14.6% actual. Retraining on the outcomes known at the time did not improve the 2016 ranking.
+- **Honest limit:** the interest rate alone ranks these loans about as well as the full model, because Lending Club already priced the risk into it.
+- **Trap avoided:** the 2018 bad rate looks low mainly because the file holds finished loans only, and no 2018 loan had reached the end of its term.
+
+One page with every finding and its limits: [docs/monitoring_summary.md](docs/monitoring_summary.md). SQL version of the portfolio checks: `sql/monitoring.sql`. Power BI build guide: [docs/powerbi/README.md](docs/powerbi/README.md).
+
+```sh
+python src/run_monitoring.py               # data checks, models, tables, dashboard and summary in one run
+python -m unittest discover tests -v       # tests for the PSI, Gini, calibration and data quality functions
+```
+
 ## SQL analysis
 
 `sql/analysis.sql` answers eight questions about the loan book in SQLite, from simple `GROUP BY` queries to window functions and CTEs. Some of the findings:
@@ -92,6 +111,7 @@ python src/create_dashboard_v2.py                       # second layout, also us
 # SQL
 python sql/load_data.py data/lending_club_80k.csv
 sqlite3 -header -column data/lending_club.db < sql/analysis.sql
+sqlite3 -header -column data/lending_club.db < sql/monitoring.sql
 ```
 
 The last cell of the notebook saves its results to `docs/data/`, which the dashboard script and Power BI read. The numbers in this README come from the notebook. The script is a shorter version that drops rows with missing values instead of filling them, so its results are slightly different (test EV about $385 to $396 per loan, AUC 0.70 to 0.71).
@@ -103,7 +123,13 @@ notebooks/credit_risk_pipeline.ipynb   full pipeline with outputs
 src/credit_risk_pipeline.py            same pipeline as a script
 src/create_dashboard.py                dashboard built from docs/data/
 src/create_dashboard_v2.py             second dashboard layout (docs/dashboard_v2.*)
+src/run_monitoring.py                  builds the whole monitoring report
+src/monitoring.py                      metrics: data quality, Gini, PSI, calibration
+src/monitoring_report.py               charts, Power BI workbook and summary
+tests/                                 unit tests for src/monitoring.py
 sql/load_data.py, sql/analysis.sql     SQL analysis
+sql/monitoring.sql                     bad rate by year and grade-mix PSI in SQL
+docs/powerbi/                          tables and guide for the Power BI page
 docs/                                  dashboard image, HTML and result CSVs
 ```
 
