@@ -101,7 +101,8 @@ WHERE risk_rank <= 2
 ORDER BY grade, risk_rank;
 
 
--- Q8. Is lending to each grade profitable?
+-- Q8. Is lending to each grade profitable, counting every loan in the file?
+--     Read together with Q9: late loans are in the file only if they ended early, so this looks too bad.
 --     Expected value of approving a loan, measured against not lending (= 0):
 --     average net cash per loan = P(repaid) x avg interest earned - P(default) x avg net loss.
 --     Ignores funding cost and the time value of money, so it is an upper bound.
@@ -127,7 +128,21 @@ SELECT
     ROUND(100.0 * p_default, 1)                                      AS default_rate_pct,
     ROUND(avg_interest_earned, 0)                                    AS avg_interest_usd,
     ROUND(avg_net_loss, 0)                                           AS avg_loss_usd,
-    ROUND(ev_per_loan, 0)                                            AS ev_per_loan_usd,
-    CASE WHEN ev_per_loan > 0 THEN 'lend' ELSE 'do not lend' END     AS decision
+    ROUND(ev_per_loan, 0)                                            AS ev_per_loan_usd
 FROM grade_ev
+ORDER BY grade;
+
+
+-- Q9. The same question on loans that had time to finish.
+--     The file ends in March 2019, so a 36-month loan needs an issue date up to January 2016
+--     (36 months plus 2 months of slack).
+SELECT
+    grade,
+    COUNT(*)                                                         AS loans,
+    ROUND(100.0 * AVG(loan_status = 'Charged Off'), 1)               AS default_rate_pct,
+    ROUND(AVG(total_pymnt - loan_amnt), 0)                           AS net_cash_per_loan_usd
+FROM loans
+WHERE TRIM(term) = '36 months'
+  AND date(issue_d, '+38 months') <= '2019-03-01'
+GROUP BY grade
 ORDER BY grade;

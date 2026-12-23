@@ -7,6 +7,7 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
+import fair_test
 import model_choice as mc
 
 
@@ -56,6 +57,17 @@ class TestSetup(unittest.TestCase):
     def test_no_lender_price_really_leaves_it_out(self):
         numeric = mc.RULES["Logistic Regression, no lender price"][1]
         self.assertFalse({"int_rate", "installment"} & set(numeric))
+
+    def test_fair_test_uses_only_loans_with_time_to_finish(self):
+        day = lambda d: (pd.Timestamp(d) - pd.Timestamp("1899-12-30")).days
+        df = pd.DataFrame({"term": [0, 0, 0, 0, 1], "issue_d": [day(d) for d in
+                          ("2014-12-01", "2015-01-01", "2016-01-01", "2016-02-01", "2013-01-01")]})
+        load, mc.load = mc.load, lambda: df
+        try:
+            old, new = fair_test.fair_loans()
+        finally:
+            mc.load = load
+        self.assertEqual((old.index.tolist(), new.index.tolist()), ([0], [1, 2]))
 
     def test_fico_rule_approves_high_scores(self):
         d = pd.DataFrame({"fico": [670.0, 700.0], "int_rate": [10.0, 20.0]})
