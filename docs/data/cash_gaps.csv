@@ -1,0 +1,7 @@
+Rule,Compared_with,Gap_per_Application,Low_95,High_95
+Logistic Regression,Approve everyone,141.16,86.88,195.13
+Logistic Regression,FICO score alone,143.74,93.47,198.0
+Logistic Regression,Interest rate alone,80.05,42.37,118.26
+Logistic Regression,XGBoost,-19.41,-49.56,12.5
+"Logistic Regression, no lender price",Approve everyone,133.53,81.6,185.44
+FICO score alone,Approve everyone,-2.59,-27.53,23.73

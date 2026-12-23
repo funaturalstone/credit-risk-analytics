@@ -1,0 +1,5 @@
+Cost_per_Dollar_Lent,Logistic Regression,XGBoost,"Logistic Regression, no lender price",Interest rate alone,FICO score alone,Approve everyone
+0.0,558.18,577.59,550.55,478.13,414.44,417.03
+0.02,323.58,350.62,317.88,258.76,157.61,128.28
+0.04,121.55,132.01,113.58,62.27,0.52,0.0
+0.06,18.82,2.5,25.85,0.0,0.0,0.0

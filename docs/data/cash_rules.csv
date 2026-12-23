@@ -1,0 +1,7 @@
+Rule,Cutoff,Cash_per_Application,Approval_Rate,Approved_Repaid,Approved_Defaulted,Default_Rate_Approved,Return_on_Lent,Test_AUC
+Logistic Regression,0.3055,558.1835,0.8357,11289,2072,0.1551,0.0488,0.7111
+XGBoost,0.6256,577.59,0.8139,11024,1988,0.1528,0.0519,0.7085
+"Logistic Regression, no lender price",0.3104,550.5549,0.852,11420,2201,0.1616,0.0473,0.6871
+Interest rate alone,18.25,478.1336,0.8625,11472,2317,0.168,0.0396,0.6873
+FICO score alone,663.0,414.4389,0.9074,11736,2772,0.1911,0.0312,0.5957
+Approve everyone,1.0,417.0276,1.0,12820,3168,0.1981,0.0289,0.5
