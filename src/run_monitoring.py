@@ -3,7 +3,7 @@ Run the whole monitoring report with one command
 ================================================
     python src/run_monitoring.py            (from the repo root, well under a minute)
 
-Steps: check the data -> train on loans issued up to 2014 -> freeze the models ->
+Steps: check the data -> train on loans issued up to 2014 that ran their full term -> freeze the models ->
 measure them on loans issued 2015-2018 -> save tables, dashboard and summary.
 
 Writes
@@ -31,10 +31,12 @@ def build_tables(csv_path) -> dict:
     raw = m.load_raw(csv_path)
     loans = m.prepare(raw)
 
-    # Development sample: 80% to train, 20% kept aside as the benchmark
+    # Development sample: 80% to train, 20% kept aside as the benchmark. The models learn
+    # only from loans that ran their full term: younger ones are in the file because they ended early.
     development = loans[loans["year"] <= DEV_END]
-    train, holdout = train_test_split(development, test_size=0.20, stratify=development["target"],
-                                      random_state=m.RANDOM_STATE)
+    train_all, holdout = train_test_split(development, test_size=0.20, stratify=development["target"],
+                                          random_state=m.RANDOM_STATE)
+    train = train_all[train_all["mature"]]
 
     pd_columns = {}
     for name, model in m.build_models().items():
@@ -44,7 +46,8 @@ def build_tables(csv_path) -> dict:
 
     benchmark, monitored = loans.loc[holdout.index], loans[loans["year"] > DEV_END]
     fair = m.fair_sample(monitored)
-    first_half = fair["issue_date"] < "2015-07-01"
+    split = "2015-07-01"
+    first_half = fair["issue_date"] < split
     return {
         "data_quality": m.data_quality(raw),
         "missing_by_year": m.missing_by_year(loans),
@@ -53,8 +56,11 @@ def build_tables(csv_path) -> dict:
         "feature_psi": m.feature_psi_table(loans[loans["year"] <= DEV_END], monitored),
         "like_for_like": m.like_for_like(benchmark, monitored, pd_columns),
         "recalibration": m.recalibration_test(fair[first_half], fair[~first_half], pd_columns),
+        "recalibration_bands": m.recalibration_bands(fair[first_half], fair[~first_half], pd_columns),
+        "recalibration_check": m.recalibration_sensitivity(loans.loc[train_all.index], monitored,
+                                                           m.snapshot_month(loans["last_payment_date"]), split),
         "pricing_check": m.pricing_check(loans.loc[train.index], benchmark, monitored, pd_columns),
-        "retraining": m.retraining_test(loans, pd_columns, years=[2016, 2017]),
+        "retraining": m.retraining_test(loans.loc[train.index], fair[first_half], fair[~first_half], pd_columns, split),
     }
 
 

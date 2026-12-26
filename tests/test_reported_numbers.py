@@ -109,9 +109,9 @@ class TestAgainstRawData(unittest.TestCase):
             for r in csv.DictReader(f):
                 bad = r["loan_status"].strip() == "Charged Off"
                 cls.cash[r["grade"]].append((float(r["total_pymnt"]) - float(r["loan_amnt"]), bad))
-                if r["term"].strip() == "36 months" and float(r["issue_d"]) < 42401:                # issued before Feb 2016
+                if r["term"].strip() == "36 months" and float(r["issue_d"]) < 42309:                # issued before Nov 2015
                     cls.finished[r["grade"]].append(cls.cash[r["grade"]][-1])
-                if r["term"].strip() == "36 months" and 42005 <= float(r["issue_d"]) < 42370:      # issued in 2015
+                if r["term"].strip() == "36 months" and 42005 <= float(r["issue_d"]) < 42309:      # January to October 2015
                     cls.mature_2015.append(bad)
 
     def test_cash_and_default_rate_by_grade(self):

@@ -1,0 +1,55 @@
+model,case,year,actual_to_pd,actual_to_loan_weighted_pd,actual_to_conservative_pd
+With the lender's price,As reported,2016,1.16738,1.30934,0.925332
+With the lender's price,As reported,2017,1.33965,1.50013,1.05823
+With the lender's price,As reported,2018,1.2537,1.39387,0.986486
+With the lender's price,Default dated one month earlier,2016,1.18976,1.32877,0.950013
+With the lender's price,Default dated one month earlier,2017,1.3201,1.47313,1.05112
+With the lender's price,Default dated one month earlier,2018,1.23627,1.37163,0.97943
+With the lender's price,Default dated one month later,2016,1.15019,1.28932,0.905543
+With the lender's price,Default dated one month later,2017,1.341,1.5053,1.05308
+With the lender's price,Default dated one month later,2018,1.26942,1.41215,0.99559
+With the lender's price,Default dated by the instalments paid,2016,1.16277,1.32633,0.919895
+With the lender's price,Default dated by the instalments paid,2017,1.33806,1.52126,1.05363
+With the lender's price,Default dated by the instalments paid,2018,1.2583,1.41591,0.987053
+With the lender's price,4 score bands,2016,1.17851,1.30678,0.946185
+With the lender's price,4 score bands,2017,1.35203,1.49903,1.07882
+With the lender's price,4 score bands,2018,1.26469,1.39326,1.00625
+With the lender's price,10 score bands,2016,1.16279,1.31414,0.905289
+With the lender's price,10 score bands,2017,1.33864,1.49946,1.03973
+With the lender's price,10 score bands,2018,1.25129,1.39151,0.963801
+With the lender's price,36-month loans only,2016,1.12101,1.30032,0.869531
+With the lender's price,36-month loans only,2017,1.29985,1.50786,1.01098
+With the lender's price,36-month loans only,2018,1.20566,1.39389,0.930758
+With the lender's price,Without loans outside the credit policy,2016,1.29429,1.31717,1.02851
+With the lender's price,Without loans outside the credit policy,2017,1.47602,1.50927,1.16844
+With the lender's price,Without loans outside the credit policy,2018,1.37338,1.40238,1.07705
+With the lender's price,Tested only on loans not used to build the model,2016,1.22957,1.38534,1.00538
+With the lender's price,Tested only on loans not used to build the model,2017,1.34384,1.54161,1.05927
+With the lender's price,Tested only on loans not used to build the model,2018,1.2521,1.4007,0.984078
+Borrower facts only,As reported,2016,1.09719,1.16235,0.902674
+Borrower facts only,As reported,2017,1.24544,1.31576,1.01213
+Borrower facts only,As reported,2018,1.19356,1.24864,0.968121
+Borrower facts only,Default dated one month earlier,2016,1.11853,1.17722,0.922342
+Borrower facts only,Default dated one month earlier,2017,1.23351,1.29384,1.00614
+Borrower facts only,Default dated one month earlier,2018,1.1803,1.22917,0.958334
+Borrower facts only,Default dated one month later,2016,1.08507,1.14922,0.878294
+Borrower facts only,Default dated one month later,2017,1.24731,1.31931,0.999299
+Borrower facts only,Default dated one month later,2018,1.20756,1.26325,0.968541
+Borrower facts only,Default dated by the instalments paid,2016,1.08941,1.17432,0.889234
+Borrower facts only,Default dated by the instalments paid,2017,1.24594,1.33393,1.00334
+Borrower facts only,Default dated by the instalments paid,2018,1.19912,1.2679,0.961801
+Borrower facts only,4 score bands,2016,1.09994,1.1639,0.89604
+Borrower facts only,4 score bands,2017,1.24657,1.3171,1.00457
+Borrower facts only,4 score bands,2018,1.19312,1.2488,0.959636
+Borrower facts only,10 score bands,2016,1.09516,1.16064,0.878073
+Borrower facts only,10 score bands,2017,1.24465,1.3149,0.990943
+Borrower facts only,10 score bands,2018,1.1932,1.24936,0.947784
+Borrower facts only,36-month loans only,2016,1.06202,1.1572,0.850834
+Borrower facts only,36-month loans only,2017,1.21388,1.32534,0.966385
+Borrower facts only,36-month loans only,2018,1.16124,1.26458,0.919029
+Borrower facts only,Without loans outside the credit policy,2016,1.22259,1.16903,1.00828
+Borrower facts only,Without loans outside the credit policy,2017,1.38285,1.32357,1.13416
+Borrower facts only,Without loans outside the credit policy,2018,1.32151,1.25576,1.07738
+Borrower facts only,Tested only on loans not used to build the model,2016,1.09759,1.16321,0.938305
+Borrower facts only,Tested only on loans not used to build the model,2017,1.23446,1.32637,1.0047
+Borrower facts only,Tested only on loans not used to build the model,2018,1.18969,1.25084,0.964301

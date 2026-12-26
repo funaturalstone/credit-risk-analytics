@@ -12,7 +12,7 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 import monitoring as m
-from monitoring_report import decide
+from monitoring_report import _ranking_text, calibration_heading, decide
 
 
 class TestPSI(unittest.TestCase):
@@ -91,6 +91,7 @@ class TestStatus(unittest.TestCase):
         self.assertEqual(m.calibration_status(1.12), "AMBER")
 
     def test_no_verdict_without_enough_data(self):
+        self.assertEqual(m.calibration_status(2.1, defaults=5), "TOO FEW")
         self.assertEqual(m.gini_status(0.10, 0.40, defaults=4), "TOO FEW")
         self.assertEqual(m.psi_status(float("nan")), "NO DATA")
         self.assertEqual(m.gini_status(0.10, 0.0), "NO DATA")
@@ -104,7 +105,27 @@ class TestCalibration(unittest.TestCase):
         self.assertTrue((np.argsort(p) == np.argsort(moved)).all())
 
 
+class TestModels(unittest.TestCase):
+    def test_extreme_values_are_capped_at_the_training_quantile(self):
+        cap = m.Cap().fit(pd.DataFrame({"dti": range(101), "annual_inc": range(101)}))
+        out = cap.transform(pd.DataFrame({"dti": [5, 999, np.nan], "annual_inc": [99.5, 1, 2]}))
+        self.assertEqual(out["dti"].tolist()[:2], [5, 99])
+        self.assertTrue(np.isnan(out["dti"].iloc[2]))
+        self.assertEqual(out["annual_inc"].iloc[0], 99)
+
+    def test_every_input_reaches_the_model_once(self):
+        for numeric in (m.NUMERIC, [c for c in m.NUMERIC if c not in m.LENDER_SET]):
+            for model in m.build_models(numeric).values():
+                used = [c for _, _, columns in model["prep"].transformers for c in columns]
+                self.assertEqual(sorted(used), sorted(numeric + m.CATEGORICAL))
+
+
 class TestPreparation(unittest.TestCase):
+    def test_reads_both_date_formats(self):
+        for values in ([41852, None], ["Aug-2014", None], pd.Categorical(["Aug-2014", None])):
+            dates = m.excel_date(pd.Series(values))
+            self.assertEqual((dates[0], dates.isna().tolist()), (pd.Timestamp("2014-08-01"), [False, True]))
+
     def raw(self, **changes):
         row = {"id": 1, "loan_amnt": 10000, "funded_amnt": 10000, "term": " 36 months", "int_rate": 12.0,
                "installment": 332.14, "grade": "B", "emp_length": "10+ years", "home_ownership": "RENT",
@@ -115,11 +136,19 @@ class TestPreparation(unittest.TestCase):
 
     def test_dates_and_maturity(self):
         df = m.prepare(pd.DataFrame([self.raw(), self.raw(id=2, issue_d=41883),
-                                     self.raw(id=3, term=" 60 months"), self.raw(id=4, last_pymnt_d=43009)]))
+                                     self.raw(id=3, term=" 60 months"), self.raw(id=4, last_pymnt_d=43101)]))
         self.assertEqual(str(df["issue_date"].iloc[0].date()), "2014-08-01")
-        # File ends Oct 2017. A 36-month loan from Aug 2014 plus the 2-month buffer is
+        # File ends Jan 2018. A 36-month loan from Aug 2014 plus the 5-month default lag is
         # just inside; one from Sep 2014 is not
         self.assertEqual(df["mature"].tolist(), [True, False, False, True])
+
+    def test_one_wrong_payment_date_does_not_make_loans_mature(self):
+        rows = [self.raw(id=i, last_pymnt_d=42000) for i in range(2000)]
+        rows[0]["last_pymnt_d"] = 60000                          # the year 2064
+        with self.assertWarns(UserWarning):
+            self.assertFalse(m.prepare(pd.DataFrame(rows))["mature"].any())
+        dq = m.data_quality(pd.DataFrame(rows)).set_index("column")
+        self.assertEqual(dq.loc["last_pymnt_d", "failed"], 1)
 
     def test_target_and_unusable_loans(self):
         df = m.prepare(pd.DataFrame([
@@ -175,29 +204,48 @@ class TestTables(unittest.TestCase):
         table = m.recalibration_test(self.loans(2015, 0.3, 0.2), self.loans(2016, 0.1, 0.2), {"x": "pd"})
         self.assertEqual(table["predicted_after_pct"][0], 30.0)
 
+    def test_bands_show_what_the_average_hides(self):
+        # Two groups predicted at 10% and 30%; really 5% and 35%. The average is right, the bands are not
+        def group(bad, p):
+            return self.loans(2015, bad, p, n=4000)
+        later = pd.concat([group(0.05, 0.10), group(0.35, 0.30)])
+        self.assertEqual(m.recalibration_test(later, later, {"x": "pd"})["status_after_average"][0], "GREEN")
+        bands = m.recalibration_bands(later, later, {"x": "pd"}, n_bands=2)
+        self.assertEqual(bands["actual_pct"].tolist(), [5.0, 35.0])
+        self.assertEqual(bands["status_after_shift"].tolist(), ["RED", "AMBER"])
+        self.assertEqual(bands["status_after_slope"].tolist(), ["GREEN", "GREEN"])
+
+    def test_gini_verdict_uses_mature_36_month_loans(self):
+        p = np.linspace(0.05, 0.35, 1000)
+        young = self.loans(2017, 0.3, p, mature=False)
+        row = m.performance_table(self.loans(2014, 0.2, p), young, {"x": "pd"}, "year").iloc[1]
+        self.assertEqual((row["fair_defaults"], row["gini_status"]), (0, "TOO FEW"))
+
     def test_score_is_the_probability_of_default(self):
         class Model:
             def predict_proba(self, X):
                 return np.tile([0.9, 0.1], (len(X), 1))
         self.assertEqual(m.score(Model(), pd.DataFrame([dict.fromkeys(m.FEATURES, 1)]))[0], 0.1)
 
-    def test_retraining_never_sees_the_test_year(self):
+    def test_retraining_never_sees_the_test_loans(self):
         seen = []
 
         class Model:
             def fit(self, X, y):
-                seen.append((X["loan_amnt"].min(), X["loan_amnt"].max(), len(X)))
+                seen.append(sorted(X["loan_amnt"].unique().tolist()))
                 return self
 
             def predict_proba(self, X):
                 return np.full((len(X), 2), 0.5)
-        df = pd.concat([self.loans(y, 0.3, 0.2) for y in (2014, 2015, 2016)])
-        df.loc[df["year"] == 2014, "last_payment_date"] = pd.Timestamp("2016-02-01")   # ends after the review date
-        for f in m.FEATURES:
-            df[f] = df["year"]
+        train, fit, test = (self.loans(y, 0.3, 0.2) for y in (2014, 2015, 2016))
+        fit["last_payment_date"] = pd.Timestamp("2016-02-01")                           # ends after the split date
+        for df in (train, fit, test):
+            for f in m.FEATURES:
+                df[f] = df["year"]
         with mock.patch.object(m, "build_models", lambda: {"x": Model()}):
-            m.retraining_test(df, {"x": "pd"}, [2016])
-        self.assertEqual(seen, [(2015, 2015, 1000), (2014, 2015, 2000)])               # known, then all
+            table = m.retraining_test(train, fit, test, {"x": "pd"}, "2016-01-01")
+        self.assertEqual(seen, [[2014], [2014, 2015]])                                  # known, then all
+        self.assertEqual(table["gain_all"][0], 0)
 
     def test_default_is_known_five_months_after_the_last_payment(self):
         df = pd.DataFrame({"target": [0, 1, 1], "issue_date": pd.Timestamp("2015-01-01"),
@@ -221,6 +269,19 @@ class TestDecision(unittest.TestCase):
             self.assertEqual(self.decide(**{light: "RED"}, calibration="RED", ratio=1.3)[0], "Rebuild the model")
         self.assertIn("too few", self.decide(calibration="RED", ratio=1.3)[1])
         self.assertIn("too many", self.decide(calibration="AMBER", ratio=0.8)[1])
+
+    def test_nothing_measured_is_not_good_news(self):
+        self.assertIn("Not enough data", self.decide(gini="TOO FEW", fair_gini="TOO FEW", calibration="TOO FEW")[0])
+        self.assertIn("Not enough data", self.decide(fair_gini="NO DATA")[0])
+
+    def test_headings_give_no_verdict_without_enough_defaults(self):
+        for status, ranking, calibration in (("TOO FEW", "cannot be judged", "Too few defaults"), ("GREEN", "held up", "underestimated")):
+            fair = pd.DataFrame({"model": "x", "period": ["Benchmark", "2015"], "gini": [0.32, 0.27], "gini_status": ["GREEN", status],
+                                 "calibration_status": ["GREEN", status], "actual_to_predicted": [1.0, 1.3]})
+            perf = fair.assign(gini_change_pct=[0.0, -5.0])
+            text = _ranking_text({"performance_year": perf, "like_for_like": fair, "performance_quarter": perf.iloc[1:]})
+            self.assertIn(f"Ranking power {ranking}", text)
+            self.assertIn(calibration, calibration_heading(fair.iloc[1:]))
 
 
 if __name__ == "__main__":

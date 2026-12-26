@@ -1,0 +1,29 @@
+model,group,loans,defaults,actual,predicted,split
+With the lender's price,36 months,1635515,113938,0.0696649,0.0591591,Loan term
+With the lender's price,60 months,772384,76570,0.0991346,0.0703061,Loan term
+With the lender's price,A,409789,9701,0.0236732,0.0328618,Lender's grade
+With the lender's price,B,710019,36632,0.051593,0.0463989,Lender's grade
+With the lender's price,C,722431,62015,0.0858421,0.0669736,Lender's grade
+With the lender's price,D,344690,42917,0.124509,0.0938939,Lender's grade
+With the lender's price,E,160387,25949,0.16179,0.106849,Lender's grade
+With the lender's price,F,47917,10085,0.210468,0.111889,Lender's grade
+With the lender's price,G,12666,3209,0.253355,0.110673,Lender's grade
+With the lender's price,First year,1124136,77283,0.0687488,0.0525267,Age of the loan
+With the lender's price,Second year,801514,74784,0.0933034,0.0781637,Age of the loan
+With the lender's price,Third year or later,482249,38441,0.0797119,0.0608865,Age of the loan
+With the lender's price,Individual,2351050,186678,0.079402,0.0628989,Applicants
+With the lender's price,Joint App,56849,3830,0.0673715,0.0559447,Applicants
+Borrower facts only,36 months,1635515,113938,0.0696649,0.0624065,Loan term
+Borrower facts only,60 months,772384,76570,0.0991346,0.0757058,Loan term
+Borrower facts only,A,409789,9701,0.0236732,0.0457226,Lender's grade
+Borrower facts only,B,710019,36632,0.051593,0.0609017,Lender's grade
+Borrower facts only,C,722431,62015,0.0858421,0.0719357,Lender's grade
+Borrower facts only,D,344690,42917,0.124509,0.0798435,Lender's grade
+Borrower facts only,E,160387,25949,0.16179,0.0853969,Lender's grade
+Borrower facts only,F,47917,10085,0.210468,0.0884205,Lender's grade
+Borrower facts only,G,12666,3209,0.253355,0.0899577,Lender's grade
+Borrower facts only,First year,1124136,77283,0.0687488,0.0560704,Age of the loan
+Borrower facts only,Second year,801514,74784,0.0933034,0.0838803,Age of the loan
+Borrower facts only,Third year or later,482249,38441,0.0797119,0.0627864,Age of the loan
+Borrower facts only,Individual,2351050,186678,0.079402,0.066957,Applicants
+Borrower facts only,Joint App,56849,3830,0.0673715,0.0549068,Applicants

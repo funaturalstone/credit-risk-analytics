@@ -5,9 +5,9 @@ The file holds finished loans only. A loan issued late is in it only if it ended
 by default or by early repayment, so late loans look worse than they are. The test in
 model_choice.py mixes them in. This one does not:
 
-- 36-month loans only, issued up to January 2016, so every loan had time to finish (2 months of slack)
+- 36-month loans only, issued up to October 2015, so every loan had time to finish and a default time to be recorded (5 months)
 - the model learns, and the cutoff is chosen, on loans issued up to 2014
-- the rule is scored on loans issued from January 2015 to January 2016
+- the rule is scored on loans issued from January to October 2015
 
 Repeated for 10 splits of the older loans and 4 funding costs. All results are saved.
 
@@ -24,7 +24,7 @@ from sklearn.model_selection import train_test_split
 import model_choice as mc
 
 COSTS = (0, 0.02, 0.04, 0.06)
-START, END = "2015-01-01", "2016-02-01"                  # test loans: from START, before END
+START, END = "2015-01-01", "2015-11-01"                  # test loans: from START, before END
 MODEL, ALL = "Logistic Regression", "Approve everyone"
 
 

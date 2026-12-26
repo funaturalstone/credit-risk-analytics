@@ -26,7 +26,7 @@ def dashboard(t: dict) -> go.Figure:
     perf, fair, fpsi = t["performance_year"], t["like_for_like"], t["feature_psi"]
     fig = make_subplots(
         rows=2, cols=2, horizontal_spacing=0.12, vertical_spacing=0.17,
-        subplot_titles=("<b>Ranking power: Gini by issue year (bars show the 95% interval)</b>",
+        subplot_titles=("<b>Gini by issue year, all finished loans: not comparable between years</b>",
                         "<b>Calibration: actual and predicted bad rate, mature 36-month loans</b>",
                         "<b>Score stability: PSI against the benchmark</b>",
                         "<b>Input stability: PSI by feature (watch 0.10, act 0.25)</b>"))
@@ -83,8 +83,8 @@ def dashboard(t: dict) -> go.Figure:
     fig.update_layout(
         title={"text": "<b>Credit Risk Model Monitoring</b><br><span style='font-size:14px;color:#666666'>"
                        "Models trained on Lending Club loans issued up to 2014, then frozen and measured on 2015 to 2018.<br>"
-                       "Only the calibration chart compares like with like. In the others, 60-month loans from 2014 and "
-                       "36-month loans from February 2016 had not all run their full term.</span>",
+                       "Only the calibration chart compares like with like. In the others, 60-month loans from November 2013 and "
+                       "36-month loans from November 2015 had not all run their full term.</span>",
                "x": 0.02, "y": 0.97, "font": {"size": 24}},
         font={"family": FONT, "color": INK, "size": 13}, paper_bgcolor="white", plot_bgcolor="white",
         width=1500, height=1000, margin={"l": 60, "r": 40, "t": 180, "b": 80}, barmode="group", bargap=0.45,
@@ -142,6 +142,9 @@ def decide(t: dict) -> tuple:
         side = "too few" if (off["actual_to_predicted"] > 1).all() else \
                "too many" if (off["actual_to_predicted"] < 1).all() else "the wrong number of"
         return "Recalibrate, no rebuild yet", f"the models still rank loans well enough, but they predict {side} defaults"
+    judged = {"GREEN", "AMBER", "RED"}
+    if not (set(fair["gini_status"]) & judged and set(fair["calibration_status"]) & judged):
+        return "Not enough data for a verdict", "too few mature loans or defaults to judge ranking and calibration"
     if (lights == "AMBER").any():
         return "Keep the model and review sooner", "at least one check is on watch"
     return "Keep monitoring", "every check is inside its limits"
@@ -152,19 +155,21 @@ def _ranking_text(t: dict) -> str:
     live = perf[perf["period"] != "Benchmark"]
     worst = live.loc[live["gini_change_pct"].idxmin()]
     lights = set(live["gini_status"]) | set(fair["gini_status"])
-    verdict = "fell past the red limit" if "RED" in lights else "is on watch" if "AMBER" in lights else "held up"
+    verdict = "fell past the red limit" if "RED" in lights else "is on watch" if "AMBER" in lights else \
+              "held up" if "GREEN" in set(fair.loc[fair["period"] != "Benchmark", "gini_status"]) else "cannot be judged"
     text = [f"**Ranking power {verdict}.** On mature 36-month loans Gini moved from "]
     text.append("; ".join(f"{g['gini'].iloc[0]:.2f} to {g['gini'].iloc[1]:.2f} in {g['period'].iloc[1]} ({name})"
                           for name, g in fair.groupby("model")))
-    text.append(f". Across all loans the weakest year is {worst['period']} ({worst['model']}, {worst['gini_change_pct']:+.1f}% "
-                f"against the benchmark; watch limit -{100 * m.GINI_DROP_AMBER:.0f}%).")
+    text.append(f". Across all finished loans the weakest year is {worst['period']} ({worst['model']}, "
+                f"{worst['gini_change_pct']:+.1f}% against the benchmark), but those figures mix terms and loans that ended early, "
+                "so they are not comparable and get no verdict.")
     flagged = quarters[quarters["gini_status"].isin(["AMBER", "RED"])]
     if len(flagged):
         text.append(" By quarter, these cross a limit: " + ", ".join(
-            f"{r.period} {r.model} ({r.gini_change_pct:+.1f}%, {r.gini_status})" for r in flagged.itertuples()) + ".")
+            f"{r.period} {r.model} (Gini {r.fair_gini:.2f}, {r.gini_status})" for r in flagged.itertuples()) + ".")
     few = sorted(quarters.loc[quarters["gini_status"] == "TOO FEW", "period"].unique())
     if few:
-        text.append(f" No verdict for {', '.join(few)}: fewer than {m.MIN_DEFAULTS} defaults.")
+        text.append(f" No verdict for {', '.join(few)}: fewer than {m.MIN_DEFAULTS} defaults among mature 36-month loans.")
     return "".join(text)
 
 
@@ -183,15 +188,21 @@ def _input_lines(fpsi: pd.DataFrame) -> list:
     return lines or ["   - None."]
 
 
+def calibration_heading(later: pd.DataFrame) -> str:
+    ratio = later.loc[later["calibration_status"].isin(["GREEN", "AMBER", "RED"]), "actual_to_predicted"]
+    if ratio.empty:
+        return "Too few defaults to compare predicted and actual rates"
+    if (ratio > 1 + m.CAL_AMBER).any():
+        return "Risk is underestimated after 2014"
+    return "Risk is overestimated after 2014" if (ratio < 1 - m.CAL_AMBER).any() else "Predicted and actual default rates agree"
+
+
 def write_summary(t: dict, path) -> None:
     perf, fair, dq = t["performance_year"], t["like_for_like"], t["data_quality"]
     action, reason = decide(t)
     top_psi = perf["score_psi"].max()
     later = fair[fair["period"] != "Benchmark"]
-    ratio = later["actual_to_predicted"]
-    calibration = ("Risk is underestimated after 2014" if (ratio > 1 + m.CAL_AMBER).any() else
-                   "Risk is overestimated after 2014" if (ratio < 1 - m.CAL_AMBER).any() else
-                   "Predicted and actual default rates agree")
+    calibration = calibration_heading(later)
     issues = dq[dq["failed"] > 0].sort_values("failed", ascending=False)
 
     lines = [
@@ -216,15 +227,30 @@ def write_summary(t: dict, path) -> None:
         lines.append(f"- **Recalibrating {r.model}:** one shift learned on loans issued {r.fit_loans_issued} moves the prediction for "
                      f"{r.test_loans_issued} from {r.predicted_before_pct:.1f}% to {r.predicted_after_pct:.1f}% "
                      f"(actual {r.actual_pct:.1f}%). The ranking does not change.")
-    gains = ", ".join(f"{r.gain_known:+.3f} ({r.model}, {r.year})" for r in t["retraining"].itertuples())
-    lines.append(f"- **Retraining** on the outcomes known at the start of each test year changes Gini by {gains}.")
+        bands = t["recalibration_bands"][t["recalibration_bands"]["model"] == r.model]
+        low, high = bands.iloc[0], bands.iloc[-1]
+        lines.append(f"  - The average hides the risk groups. Lowest-risk fifth: {low.predicted_before_pct:.1f}% before, "
+                     f"{low.predicted_after_shift_pct:.1f}% after the shift, {low.predicted_after_slope_pct:.1f}% with a slope as well, "
+                     f"{low.actual_pct:.1f}% actual. Highest-risk fifth: {high.predicted_before_pct:.1f}%, "
+                     f"{high.predicted_after_shift_pct:.1f}%, {high.predicted_after_slope_pct:.1f}%, {high.actual_pct:.1f}% actual.")
+    checks = "; ".join(f"{r.case.lower()}: {r.predicted_before_pct:.1f}% to {r.predicted_after_pct:.1f}%, actual {r.actual_pct:.1f}%"
+                       for r in t["recalibration_check"].itertuples() if r.model == "Logistic Regression")
+    lines.append(f"- **Does it depend on the choices made?** Logistic Regression, {checks}.")
+    for r in t["retraining"].itertuples():
+        clear = r.gain_all_low > 0 or r.gain_all_high < 0
+        lines.append(f"- **Retraining {r.model}** with the 2015-01 to 2015-06 loans added, tested on the same {r.test_loans:,} loans: Gini "
+                     f"{r.gini_frozen:.3f} to {r.gini_all:.3f}, a change of {r.gain_all:+.3f} (95% interval {r.gain_all_low:+.3f} to "
+                     f"{r.gain_all_high:+.3f}, {'clear' if clear else 'not clear'}). Best case, with outcomes that came later. "
+                     f"With only the outcomes known then: {r.gain_known:+.3f} ({r.gain_known_low:+.3f} to {r.gain_known_high:+.3f}).")
     check = t["pricing_check"][t["pricing_check"]["period"] == "2015"].set_index("ranked_by")
     borrower = "Logistic Regression, no lender-set inputs"
     lines.append(f"- **The lender's price carries most of the signal.** On mature 36-month loans from 2015 the interest rate alone gives a Gini of "
                  f"{check.loc['Interest rate alone', 'gini']:.2f}, Logistic Regression {check.loc['Logistic Regression', 'gini']:.2f}, and "
                  f"{check.loc[borrower, 'gini']:.2f} without `int_rate` and `installment`. Without them the actual / predicted ratio is "
                  f"{check.loc[borrower, 'actual_to_predicted']:.2f} instead of {check.loc['Logistic Regression', 'actual_to_predicted']:.2f}, "
-                 "so part of the gap comes from relying on that price.")
+                 f"but the riskiest fifth is then predicted at {check.loc[borrower, 'top_fifth_predicted_pct']:.1f}% instead of "
+                 f"{check.loc['Logistic Regression', 'top_fifth_predicted_pct']:.1f}%, against {check.loc[borrower, 'top_fifth_actual_pct']:.1f}% "
+                 "actual. So the price can explain part of the average gap, not the gap among the riskiest loans.")
     lines += [
         "", f"**Rebuild when** Gini falls more than {100 * m.GINI_DROP_RED:.0f}% below the benchmark on a period with at least "
         f"{m.MIN_DEFAULTS} defaults, or score PSI passes {m.PSI_RED:.2f}.", "",
@@ -234,10 +260,11 @@ def write_summary(t: dict, path) -> None:
               for r in issues.head(5).itertuples()]
     lines += [
         "", "## Limits of this analysis", "",
-        "- The file ends in March 2019 and holds finished loans only. 60-month loans from 2014 on, including part of the training sample, "
-        "and 36-month loans from February 2016 on had not all run their full term. Those that appear are the ones that ended early, "
+        "- The file ends in March 2019 and holds finished loans only. 60-month loans from November 2013 on "
+        "and 36-month loans from November 2015 on had not all run their full term. Those that appear are the ones that ended early, "
         "so their bad rates are not comparable. Calibration of 60-month loans is untested.",
-        "- The recalibration test uses outcomes that came later than a real review would have had, so it shows the best case.",
+        "- The recalibration test uses outcomes that came later than a real review would have had, so it shows the best case. "
+        "On the full loan book, setting the default rates again every year did not close the gap in 2016 to 2018: see [basel_rules.md](basel_rules.md).",
         "- PSI limits are a common rule of thumb. The Gini, calibration and minimum-default limits are choices made for this project.",
         "- Rejected applicants are not in the data, so results describe approved loans only.", ""]
     path.write_text("\n".join(lines), encoding="utf-8")

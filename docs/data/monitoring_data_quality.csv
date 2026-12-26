@@ -3,6 +3,7 @@ Uniqueness,all,No fully duplicated rows,80000,0,0.0,PASS,None needed
 Uniqueness,id,Loan id is unique,80000,0,0.0,PASS,None needed
 Validity,loan_status,Fully Paid or Charged Off,80000,0,0.0,PASS,None needed
 Validity,issue_d,Date can be read,80000,0,0.0,PASS,None needed
+Validity,last_pymnt_d,Between the issue date and the end of the file,80000,0,0.0,PASS,None needed
 Validity,term,36 or 60 months,80000,0,0.0,PASS,None needed
 Validity,fico_range_low,FICO between 300 and 850,80000,0,0.0,PASS,None needed
 Validity,int_rate,Between 0 and 40%,80000,0,0.0,PASS,None needed

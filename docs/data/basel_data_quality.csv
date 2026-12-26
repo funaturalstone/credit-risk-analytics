@@ -1,0 +1,28 @@
+check,column,rule,rows_checked,failed,failed_pct,result,treatment
+Uniqueness,all,No fully duplicated rows,2260668,0,0,PASS,None needed
+Uniqueness,id,Loan id is unique,2260668,0,0,PASS,None needed
+Validity,issue_d,Date can be read,2260668,0,0,PASS,None needed
+Validity,last_pymnt_d,Between the issue date and the end of the file,2260668,0,0,PASS,None needed
+Validity,term,36 or 60 months,2260668,0,0,PASS,None needed
+Validity,fico_range_low,FICO between 300 and 850,2260668,0,0,PASS,None needed
+Validity,int_rate,Between 0 and 40%,2260668,0,0,PASS,None needed
+Validity,annual_inc,Income above 0,2260668,1667,0.074,REVIEW,"Keep, review"
+Validity,dti,DTI at most 100,2260668,2561,0.113,REVIEW,"Keep, review"
+Validity,revol_util,Utilisation at most 100%,2260668,7343,0.325,REVIEW,"Keep, possible over-limit"
+Consistency,fico_range_high,High end is not below low end,2260668,0,0,PASS,None needed
+Consistency,funded_amnt,Funded in full,2260668,2065,0.091,REVIEW,"Keep, review"
+Consistency,installment,Within 2% of the payment formula,2260668,2616,0.116,REVIEW,"Keep, review"
+Completeness,emp_length,No missing values,2260668,146907,6.498,ATTENTION,Impute
+Completeness,mort_acc,No missing values,2260668,50030,2.213,REVIEW,Impute
+Completeness,revol_util,No missing values,2260668,1802,0.08,REVIEW,Impute
+Completeness,dti,No missing values,2260668,1711,0.076,REVIEW,Impute
+Completeness,annual_inc,No missing values,2260668,4,0,REVIEW,Impute
+Completeness,fico_range_low,No missing values,2260668,0,0,PASS,None needed
+Completeness,fico_range_high,No missing values,2260668,0,0,PASS,None needed
+Completeness,loan_amnt,No missing values,2260668,0,0,PASS,None needed
+Completeness,installment,No missing values,2260668,0,0,PASS,None needed
+Completeness,int_rate,No missing values,2260668,0,0,PASS,None needed
+Completeness,open_acc,No missing values,2260668,29,0.001,REVIEW,Impute
+Completeness,pub_rec,No missing values,2260668,29,0.001,REVIEW,Impute
+Completeness,purpose,No missing values,2260668,0,0,PASS,None needed
+Completeness,home_ownership,No missing values,2260668,0,0,PASS,None needed

@@ -61,7 +61,7 @@ class TestSetup(unittest.TestCase):
     def test_fair_test_uses_only_loans_with_time_to_finish(self):
         day = lambda d: (pd.Timestamp(d) - pd.Timestamp("1899-12-30")).days
         df = pd.DataFrame({"term": [0, 0, 0, 0, 1], "issue_d": [day(d) for d in
-                          ("2014-12-01", "2015-01-01", "2016-01-01", "2016-02-01", "2013-01-01")]})
+                          ("2014-12-01", "2015-01-01", "2015-10-01", "2015-11-01", "2013-01-01")]})
         load, mc.load = mc.load, lambda: df
         try:
             old, new = fair_test.fair_loans()

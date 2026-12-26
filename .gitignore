@@ -1,5 +1,6 @@
 # Data files (too large for GitHub)
 *.csv
+*.csv.gz
 *.xlsx
 *.parquet
 *.pkl

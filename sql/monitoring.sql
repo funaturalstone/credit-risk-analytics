@@ -23,13 +23,13 @@ ORDER BY issue_year;
 
 
 -- M2. The fair comparison: 36-month loans that are fully observed. The file ends in
---     March 2019; 2 extra months allow for late payers (same rule as src/monitoring.py).
+--     March 2019; a default takes about 5 more months to be recorded (same rule as src/monitoring.py).
 SELECT strftime('%Y', issue_d)                            AS issue_year,
        COUNT(*)                                           AS loans,
        ROUND(100.0 * AVG(loan_status = 'Charged Off'), 2) AS bad_rate_pct
 FROM loans
 WHERE term = '36 months'
-  AND date(issue_d, '+38 months') <= '2019-03-01'
+  AND date(issue_d, '+41 months') <= '2019-03-01'
 GROUP BY issue_year
 ORDER BY issue_year;
 

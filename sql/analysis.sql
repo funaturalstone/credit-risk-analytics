@@ -134,8 +134,8 @@ ORDER BY grade;
 
 
 -- Q9. The same question on loans that had time to finish.
---     The file ends in March 2019, so a 36-month loan needs an issue date up to January 2016
---     (36 months plus 2 months of slack).
+--     The file ends in March 2019, so a 36-month loan needs an issue date up to October 2015
+--     (36 months plus the 5 months until a default is recorded).
 SELECT
     grade,
     COUNT(*)                                                         AS loans,
@@ -143,6 +143,6 @@ SELECT
     ROUND(AVG(total_pymnt - loan_amnt), 0)                           AS net_cash_per_loan_usd
 FROM loans
 WHERE TRIM(term) = '36 months'
-  AND date(issue_d, '+38 months') <= '2019-03-01'
+  AND date(issue_d, '+41 months') <= '2019-03-01'
 GROUP BY grade
 ORDER BY grade;

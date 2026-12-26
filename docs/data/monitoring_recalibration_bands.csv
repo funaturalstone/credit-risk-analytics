@@ -1,0 +1,11 @@
+model,risk_band,loans,defaults,actual_pct,predicted_before_pct,predicted_after_shift_pct,predicted_after_slope_pct,status_before,status_after_shift,status_after_slope
+Logistic Regression,1,1265,64,5.06,4.9,6.21,5.82,TOO FEW,TOO FEW,TOO FEW
+Logistic Regression,2,1265,117,9.25,7.87,9.9,9.57,AMBER,GREEN,GREEN
+Logistic Regression,3,1265,165,13.04,10.45,13.05,12.86,AMBER,GREEN,GREEN
+Logistic Regression,4,1265,218,17.23,13.78,17.05,17.1,RED,GREEN,GREEN
+Logistic Regression,5,1265,344,27.19,20.61,24.96,25.62,RED,GREEN,GREEN
+XGBoost,1,1265,63,4.98,3.27,4.22,6.0,TOO FEW,TOO FEW,TOO FEW
+XGBoost,2,1265,130,10.28,6.6,8.43,10.08,RED,AMBER,GREEN
+XGBoost,3,1265,180,14.23,9.77,12.36,13.37,RED,AMBER,GREEN
+XGBoost,4,1265,213,16.84,13.71,17.15,17.05,AMBER,GREEN,GREEN
+XGBoost,5,1265,322,25.45,23.94,28.96,25.44,GREEN,AMBER,GREEN

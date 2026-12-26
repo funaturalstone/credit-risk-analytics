@@ -27,6 +27,7 @@ def saved(name, only_model=True):
 
 fair = saved("monitoring_like_for_like")                # 36-month loans that had time to finish
 fix = saved("monitoring_recalibration").iloc[0]
+bands = saved("monitoring_recalibration_bands")          # 1 = safest fifth, 5 = riskiest
 yearly = saved("monitoring_performance_year")
 splits = saved("cash_splits", False)                    # first cash test: random split of all loans
 fair_cash = saved("cash_fair_test", False)              # second cash test: loans with time to finish
@@ -99,17 +100,19 @@ def pct(v):
 
 # ── 1. Did predictions keep up with actual defaults? ────────────
 def chart_calibration():
-    return columns(["Held-out loans to 2014", "Issued 2015", "Issued January 2016"],
+    return columns(["Held-out loans to 2014", "Issued January to October 2015"],
                    [("Predicted", BLUE, fair["predicted_pct"]), ("Actual", ORANGE, fair["actual_pct"])], 16, pct,
                    "Predicted and actual default rate, 36-month loans with time to finish")
 
 
 # ── 2. What one adjustment does ─────────────────────────────────
-def chart_fix():
-    return columns(["Predicted before", "Predicted after", "Actual"],
-                   [("Default rate", BLUE, [fix["predicted_before_pct"], fix["predicted_after_pct"], fix["actual_pct"]])], 16, pct,
-                   "Default rate predicted before and after recalibration, against actual").replace(
-        f'fill="{BLUE}" data-tip="Actual', f'fill="{ORANGE}" data-tip="Actual')
+def chart_risk_groups():
+    values = {k: [fix[k], bands.iloc[0][k], bands.iloc[-1][k]] for k in ("predicted_before_pct", "actual_pct")}
+    after = [fix["predicted_after_pct"], bands.iloc[0]["predicted_after_shift_pct"], bands.iloc[-1]["predicted_after_shift_pct"]]
+    return columns(["All loans", "Safest fifth", "Riskiest fifth"],
+                   [("Predicted before", GRAY, values["predicted_before_pct"]), ("Predicted after", BLUE, after),
+                    ("Actual", ORANGE, values["actual_pct"])], 30, pct,
+                   "Default rate predicted before and after recalibration, against actual, by risk group")
 
 
 # ── 3. and 4. One measure by issue year, with its limits ────────
@@ -148,7 +151,7 @@ def chart_cash():
 
 # ── 6. Grades, all loans against loans with time to finish ──────
 def chart_grades():
-    step, zero, scale = W / 7, 134, 0.095
+    step, zero, scale = W / 7, 152, 0.075
     out = []
     for i, g in enumerate(grades["grade"]):
         for j, (t, color, name) in enumerate([(grades_all, GRAY, "all loans"), (grades, BLUE, "36-month loans with time to finish")]):
@@ -167,15 +170,15 @@ def page():
     tiles = [
         ("Default rate, newer loans", pct(fix["actual_pct"]), f"{pct(fix['predicted_before_pct'])} was predicted", "hero"),
         ("After one adjustment", pct(fix["predicted_after_pct"]), "predicted for the same loans", ""),
-        ("Lowest yearly Gini (ranking)", f"{yearly['gini'].min():.2f}", f"{yearly.loc[0, 'gini']:.2f} on loans to 2014", ""),
+        ("Gini on 2015 loans (ranking)", f"{fair.loc[1, 'gini']:.2f}", f"{fair.loc[0, 'gini']:.2f} on 36-month loans to 2014", ""),
         ("Highest score shift (PSI)", f"{yearly['score_psi'].max():.2f}", "watch from 0.10, act from 0.25", ""),
     ]
     tiles = "".join(f'<div class="tile {c}"><span>{a}</span><b>{b}</b><small>{d}</small></div>' for a, b, d, c in tiles)
     pair = legend((BLUE, "Predicted"), (ORANGE, "Actual"))
     cards = "".join([
         card("From 2015, more loans defaulted than predicted", "Default rate, 36-month loans that had time to finish", chart_calibration(), pair),
-        card("One adjustment closes most of the gap", "Learned on January to June 2015 loans, tested on July 2015 to January 2016", chart_fix(), pair),
-        card("The model still ranks risky borrowers above safe ones", "Gini by issue year, all loans, with 95% interval",
+        card("One adjustment fixes the average, not every group", "Learned on January to June 2015 loans, tested on July to October 2015", chart_risk_groups(), legend((GRAY, "Predicted before"), (BLUE, "Predicted after"), (ORANGE, "Actual"))),
+        card("Gini by year mixes loans that cannot be compared", "All finished loans, 95% interval. Later years hold mostly loans that ended early",
              chart_by_year("gini", 0.6, [], 2, "Gini by issue year", "gini_low", "gini_high")),
         card("The mix of scores has barely moved", "Score PSI against loans issued to 2014, all loans",
              chart_by_year("score_psi", 0.3, [(0.10, "Watch 0.10"), (0.25, "Act 0.25")], 2, "Score PSI by issue year")),
@@ -206,7 +209,7 @@ footer{{color:{INK2};font-size:14px;margin-top:18px}}
 <p class="kicker">Credit Risk Analytics, 80,000 Lending Club loans</p>
 <h1>The model still ranks borrowers well, but it predicts too few defaults</h1>
 <div class="tiles">{tiles}</div><div class="grid">{cards}</div>
-<footer>Logistic Regression trained on loans issued up to 2014, then frozen. The file holds finished loans only, so a loan issued late is in it only if it ended early. That makes late loans look worse than they are, and it is why the first cash test was wrong. In the two charts by year, loans from 2016 on had not all run their full term. The adjustment uses outcomes that came later than a real review would have had, so it shows the best case. Cash is all payments received minus the amount lent.</footer>
+<footer>Logistic Regression trained on loans issued up to 2014 that had time to finish, then frozen. The file holds finished loans only, so a loan issued late is in it only if it ended early. That makes late loans look worse than they are, and it is why the first cash test was wrong. In the two charts by year, most loans from 2016 on had not run their full term. The adjustment uses outcomes that came later than a real review would have had, so it shows the best case. Cash is all payments received minus the amount lent.</footer>
 </main><div id="tip"></div><script>
 const tip=document.getElementById('tip');
 addEventListener('pointermove',e=>{{const t=e.target.dataset&&e.target.dataset.tip;tip.style.opacity=t?1:0;if(!t)return;
