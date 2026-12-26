@@ -2,11 +2,11 @@
 
 ![Power BI monitoring page](../powerbi_report.png)
 
-The page was built in Power BI in the browser (app.powerbi.com) from `monitoring_powerbi.xlsx`, which holds the same tables as `docs/data/monitoring_*.csv`, one named table per sheet. It shows the Logistic Regression model only. These are the steps to build it again.
+The page was built in Power BI in the browser (app.powerbi.com). It reads `monitoring_powerbi.xlsx` from this repo's main branch, so after a push, Refresh brings in the new numbers. The workbook holds the same tables as `docs/data/monitoring_*.csv`, one named table per sheet. It shows the Logistic Regression model only. These are the steps to build it again.
 
 ## 1. Load
 
-Create > Excel > choose `monitoring_powerbi.xlsx` > select `performance_year`, `like_for_like`, `recalibration` and `data_quality`. No relationships are needed: each visual reads one table.
+Create > Excel > link to the raw GitHub address of `monitoring_powerbi.xlsx` (or choose the file) > select `performance_year`, `like_for_like`, `recalibration` and `data_quality`. No relationships are needed: each visual reads one table.
 
 ## 2. Clean up in Power Query
 
@@ -60,6 +60,6 @@ Design > Import theme > choose `credit_risk_theme.json`. It sets the header band
 | `monitoring_like_for_like.csv` | Predicted 13.0, 11.8%. Actual 12.7, 14.7%. Gini 0.32, 0.35 |
 | `monitoring_performance_year.csv` | PSI 0.000, 0.039, 0.038, 0.018, 0.054 |
 
-The 14.2% is a best case: the adjustment used outcomes that a real review would not have had yet. No loan issued in 2016 to 2018 had time to finish, so the yearly `gini` in `performance_year` is not comparable and is left off the page. `gini_status` gives no verdict for those years.
+Last checked on 26 December 2026: the page and the picture above show these values.
 
-The page in Power BI and the picture above still show the earlier version of these tables. Load the new workbook and follow the steps above to update them.
+The 14.2% is a best case: the adjustment used outcomes that a real review would not have had yet. No loan issued in 2016 to 2018 had time to finish, so the yearly `gini` in `performance_year` is not comparable and is left off the page. `gini_status` gives no verdict for those years.
