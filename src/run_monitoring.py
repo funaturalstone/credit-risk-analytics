@@ -21,6 +21,7 @@ import pandas as pd
 from sklearn.model_selection import train_test_split
 
 import monitoring as m
+from make_sample import need
 from monitoring_report import full_file_tables, save_dashboard, save_powerbi_workbook, write_summary
 
 DEV_END = 2014                       # last issue year the models learn from
@@ -69,6 +70,7 @@ def main():
     parser.add_argument("csv", nargs="?", default=ROOT / "data" / "lending_club_80k.csv")
     parser.add_argument("--out", type=Path, default=ROOT / "docs", help="output folder")
     args = parser.parse_args()
+    need(args.csv)
 
     start = time.time()
     tables = build_tables(args.csv)

@@ -18,6 +18,8 @@ COLUMNS = [
 
 csv_path = Path(sys.argv[1] if len(sys.argv) > 1 else "data/lending_club_80k.csv")
 db_path = Path("data/lending_club.db")
+if not csv_path.exists():
+    raise SystemExit(f"{csv_path} is missing: see Data in README.md.")
 
 df = pd.read_csv(csv_path, usecols=COLUMNS)
 df["term"] = df["term"].str.strip()          # " 36 months" -> "36 months"

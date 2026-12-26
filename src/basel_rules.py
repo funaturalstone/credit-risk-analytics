@@ -31,6 +31,7 @@ from sklearn.model_selection import StratifiedKFold, cross_val_predict
 
 import full_data as full
 import monitoring as m
+from make_sample import need
 
 ROOT = Path(__file__).resolve().parent.parent
 DEV_YEARS, TEST_YEARS = range(2008, 2016), range(2016, 2019)
@@ -332,6 +333,8 @@ def main():
     parser = argparse.ArgumentParser(description="Check the project against the Basel rules")
     parser.add_argument("--out", type=Path, default=ROOT / "docs", help="output folder")
     args = parser.parse_args()
+    for name in (full.ACCEPTED, full.REJECTED):
+        need(full.FOLDER / name, "the download commands are at the top of src/full_data.py")
     import basel_report
     basel_report.write(measure(), args.out)
 

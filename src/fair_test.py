@@ -22,6 +22,7 @@ import pandas as pd
 from sklearn.model_selection import train_test_split
 
 import model_choice as mc
+from make_sample import need
 
 COSTS = (0, 0.02, 0.04, 0.06)
 START, END = "2015-01-01", "2015-11-01"                  # test loans: from START, before END
@@ -64,6 +65,7 @@ def grades_with_time_to_finish():
 
 
 if __name__ == "__main__":
+    need("data/lending_club_80k.csv")
     with ProcessPoolExecutor(4) as pool:
         table = pd.DataFrame(sum(pool.map(one_split, range(10)), []))
     table.round(4).to_csv(f"{mc.DATA}/cash_fair_test.csv", index=False)

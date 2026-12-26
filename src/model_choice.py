@@ -26,6 +26,8 @@ from sklearn.model_selection import train_test_split
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
+from make_sample import need
+
 DATA, SEED = "docs/data", 42
 NUMERIC = ["loan_amnt", "int_rate", "installment", "annual_inc", "dti", "fico_range_low", "fico_range_high",
            "open_acc", "pub_rec", "revol_util", "mort_acc", "emp_length_missing"]
@@ -106,6 +108,7 @@ def one_split(seed):
 
 
 def main():
+    need("data/lending_club_80k.csv")
     _, val, test = parts = split(load(), SEED)
     scores = risk_scores(*parts)
     cuts, approved, cash = evaluate(scores, val, test)

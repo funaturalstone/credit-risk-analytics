@@ -14,7 +14,15 @@ A lender loses much more on a loan that defaults than it earns on a loan that is
 - Only finished loans are in the sample: Fully Paid or Charged Off. A loan issued late is in it only if it ended early, by default or by early repayment, so late loans look worse than they are. About half of the rows had not had time to run their full term.
 - The value of a loan is the cash it really returned: all payments received minus the amount lent. On average a repaid loan gained $2,324 and a defaulted loan lost $7,221.
 
-The raw dataset is not in this repo. Put the CSV at `data/lending_club_80k.csv` (see How to run).
+The raw data are too large for this repo, but anyone can rebuild them. All 80,000 loans are in the [public Lending Club file on Kaggle](https://www.kaggle.com/datasets/wordsforthewise/lending-club) (licence CC0, no account needed), and `data/sample/lending_club_80k_ids.csv` lists their ids. From the repo root:
+
+```sh
+B=https://www.kaggle.com/api/v1/datasets/download/wordsforthewise/lending-club
+curl -L --create-dirs -o data/full/accepted_2007_to_2018Q4.csv.gz $B/accepted_2007_to_2018Q4.csv.gz   # 393 MB
+python src/make_sample.py                  # writes data/lending_club_80k.csv, about a minute
+```
+
+A sample rebuilt this way gives the same results as the original in every script, in the notebook and in SQL, and the results below come out the same. One exception, with either file: the notebook's XGBoost numbers now differ a little from the ones saved from the first version (cutoff 0.52 instead of 0.54). That version is replaced, see Corrections.
 
 ## Results
 
@@ -49,7 +57,7 @@ A result is not accepted because the code ran. `tests/` covers three things:
 - the saved results: counts add up, every rule was scored on the same loans, and the README and the dashboard show the saved numbers
 - the raw data, when it is available: cash by grade and the 2015 default rate are counted again without pandas, and the 2017 loan book is counted again with other code
 
-The tests run on every push. The raw data is not in the repo, so the last group runs only on a computer that has the file.
+The tests run on every push. The raw data are not in the repo, so the last group runs only on a computer that has the file.
 
 ## Model monitoring
 
@@ -124,6 +132,7 @@ Grades F and G have few loans here (242 and 25), so their averages are rough. Re
 
 ```sh
 pip install -r requirements.txt
+python -m unittest discover tests                       # works without the data. Everything else, except create_dashboard.py, needs it: see Data
 
 # model
 jupyter notebook notebooks/credit_risk_pipeline.ipynb   # or: python src/credit_risk_pipeline.py data/lending_club_80k.csv
@@ -153,6 +162,7 @@ src/create_dashboard_v2.py             second dashboard layout (docs/dashboard_v
 src/run_monitoring.py                  builds the whole monitoring report
 src/monitoring.py                      metrics: data quality, Gini, PSI, calibration
 src/monitoring_report.py               charts, Power BI workbook and summary
+src/make_sample.py                     rebuilds the 80,000-loan sample from the public file
 src/full_data.py                       reads the full Lending Club files
 src/basel_rules.py                     one-year PD per pool, tests on later years, loss and capital
 src/basel_report.py                    the Basel rules as a page
