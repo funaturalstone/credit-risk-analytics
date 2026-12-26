@@ -218,6 +218,7 @@ def write(f: dict, out: Path):
     def stacked(key):
         return pd.concat([f[k][key].assign(model=k) for k in RATINGS]).set_index("model").reset_index()
     tables = {"rules": basel, "pools": stacked("pools"), "backtest": stacked("tests"), "years": stacked("totals"),
+              "issue_years": stacked("issue_years"),
               "weak_spots": stacked("weak"), "sensitivity": stacked("sensitivity"), "loss": f["lgd"], "data_quality": f["quality"]}
     for name, t in tables.items():
         t.to_csv(out / "data" / f"basel_{name}.csv", index=False, float_format="%.6g")

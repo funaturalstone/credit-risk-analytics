@@ -1,6 +1,6 @@
 # Credit Risk Analytics: Lending Club
 
-A credit scoring model on 80,000 public loans, monitored on loans issued after the ones it learned from, plus a SQL analysis of the same loan book. A second part uses the full public file (2.26 million loans): it trains the model again on the 466,345 loans issued up to 2014, tests it on 2016 to 2018 and checks it against 28 Basel rules. Individual project, April 2026, updated December 2026. The code was written with AI help; how it is checked is described under Checks.
+A credit scoring model on 80,000 public loans, monitored on loans issued after the ones it learned from, plus a SQL analysis of the same loan book. A second part uses the full public file (2.26 million loans): it trains the model again on the 466,345 loans issued up to 2014, tests it on 2016 to 2018 and checks it against 28 Basel rules. Individual project, April 2026, updated December 2026. I planned the analysis, chose the tests and validated the results; AI helped write the code. How the results are checked is described under Checks.
 
 ![Dashboard: the model still ranks borrowers well, but it predicts too few defaults](docs/dashboard.png)
 

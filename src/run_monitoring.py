@@ -21,7 +21,7 @@ import pandas as pd
 from sklearn.model_selection import train_test_split
 
 import monitoring as m
-from monitoring_report import save_dashboard, save_powerbi_workbook, write_summary
+from monitoring_report import full_file_tables, save_dashboard, save_powerbi_workbook, write_summary
 
 DEV_END = 2014                       # last issue year the models learn from
 ROOT = Path(__file__).resolve().parent.parent
@@ -78,7 +78,7 @@ def main():
         print(f"[OK] monitoring_{name}.csv ({len(table)} rows)")
 
     save_dashboard(tables, args.out)
-    save_powerbi_workbook(tables, args.out / "powerbi")
+    save_powerbi_workbook(tables | full_file_tables(ROOT / "docs" / "data"), args.out / "powerbi")
     write_summary(tables, args.out / "monitoring_summary.md")
     print(f"Done in {time.time() - start:.0f} seconds")
 

@@ -219,6 +219,19 @@ def longest_run(years) -> int:
     return best
 
 
+def by_issue_year(dev, dev_score, new: dict, scores) -> pd.DataFrame:
+    """Ranking power and score shift per issue year. Every loan is judged on its first twelve months, so the years compare."""
+    groups = [(f"{LAST_DEV_ISSUE} and earlier", dev, dev_score)] + [(str(y), g, scores[g.index]) for y, g in new.items()]
+    rows = []
+    for name, loans, s in groups:
+        low, high = m.gini_interval(loans["bad_12m"], s)
+        rows.append({"loans_issued": name, "loans": len(loans), "defaults_12m": int(loans["bad_12m"].sum()),
+                     "gini": m.gini(loans["bad_12m"], s), "gini_low": low, "gini_high": high,
+                     "gini_rate_alone": m.gini(loans["bad_12m"], loans["int_rate"]),
+                     "score_psi": m.psi(pd.Series(dev_score), pd.Series(s))})
+    return pd.DataFrame(rows)
+
+
 # ── Measure ─────────────────────────────────────────────────────────────────
 
 def score_band(scores, dev_score, bands=N_BANDS) -> np.ndarray:
@@ -303,6 +316,7 @@ def measure() -> dict:
             "stress": stress(now, max(f["lgd"]["lgd"].max(), LGD_FLOOR), (past["actual"] / past["expected"]).max()),
             "dev_years": sample[sample["year"].isin(DEV_YEARS)].groupby(["band", "age", "year"])["bad"].agg(["size", "sum"]),
             "pools": pools, "tests": results, "totals": totals, "past": past, "weak": weak,
+            "issue_years": by_issue_year(dev, dev_score, new, scores),
             "gini_dev": m.gini(dev["bad_12m"], dev_score),
             "gini_new": {y: m.gini(g["bad_12m"], scores[g.index]) for y, g in new.items()},
             "gini_book": {y: m.gini(g["bad"], scores[g["loan"]]) for y, g in test_book.groupby("year")},

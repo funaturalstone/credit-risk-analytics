@@ -227,6 +227,20 @@ class TestPublished(unittest.TestCase):
         self.assertTrue((self.years["actual"] > self.years["updated_pd"]).all())
         self.assertNotIn("needs recalibrating, not rebuilding", readme)
 
+    def test_power_bi_workbook_holds_the_saved_yearly_results(self):
+        data = ROOT / "docs" / "data"
+        issued = pd.read_csv(data / "basel_issue_years.csv").query("model == \"With the lender's price\"")
+        self.assertEqual(list(issued["loans_issued"]), ["2014 and earlier", "2015", "2016", "2017"])
+        self.assertTrue((issued["gini"].between(issued["gini_low"], issued["gini_high"])).all())
+        book = pd.ExcelFile(ROOT / "docs" / "powerbi" / "monitoring_powerbi.xlsx")
+        sheet = book.parse("full_issue_years")
+        np.testing.assert_allclose(sheet["Gini"], issued["gini"], atol=0.00006)
+        np.testing.assert_allclose(sheet["Score PSI"], issued["score_psi"], atol=0.00006)
+        years = self.years[self.years["model"] == "With the lender's price"]
+        sheet = book.parse("full_book_years")
+        np.testing.assert_allclose(sheet["Actual (%)"], 100 * years["actual"], atol=0.006)
+        np.testing.assert_allclose(sheet["Predicted (%)"], 100 * years["pd"], atol=0.006)
+
     def test_pools_add_up_to_the_years(self):
         by_year = self.backtest.groupby(["model", "year"])[["loans", "defaults"]].sum()
         saved = self.years.set_index(["model", "year"])[["loans", "defaults"]]

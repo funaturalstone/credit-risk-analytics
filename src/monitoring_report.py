@@ -1,6 +1,8 @@
 """Charts, Power BI workbook and written summary for the monitoring report.
 Nothing here calculates a metric: it only presents the tables from monitoring.py."""
 
+from pathlib import Path
+
 import pandas as pd
 import plotly.graph_objects as go
 from openpyxl.worksheet.table import Table, TableStyleInfo
@@ -110,6 +112,20 @@ def save_dashboard(tables: dict, out) -> None:
 
 
 # ── Power BI ────────────────────────────────────────────────────────────────
+
+def full_file_tables(data: Path) -> dict:
+    """The yearly results on the full loan file, saved by basel_rules.py, for the second Power BI page."""
+    years, issued = (pd.read_csv(data / f"basel_{name}.csv", dtype={"year": str, "loans_issued": str}) for name in ("years", "issue_years"))
+    years, issued = (t[t["model"] == "With the lender's price"] for t in (years, issued))
+    return {
+        "full_book_years": pd.DataFrame({
+            "Year": years["year"], "Loans on the book": years["loans"], "Defaults": years["defaults"],
+            "Predicted (%)": (100 * years["pd"]).round(2), "Actual (%)": (100 * years["actual"]).round(2)}),
+        "full_issue_years": pd.DataFrame({
+            "Loans issued": issued["loans_issued"], "Loans": issued["loans"], "Defaults in 12 months": issued["defaults_12m"],
+            "Gini": issued["gini"].round(4), "Gini, interest rate alone": issued["gini_rate_alone"].round(4),
+            "Score PSI": issued["score_psi"].round(4)})}
+
 
 def save_powerbi_workbook(tables: dict, folder) -> None:
     """One Excel table per sheet: Power BI on the web only imports named tables."""
