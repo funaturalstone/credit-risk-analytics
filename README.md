@@ -66,7 +66,7 @@ A model that worked last year can quietly go wrong. This part freezes models tra
 - **Honest limit:** the interest rate alone ranks these loans about as well as the full model, because Lending Club already priced the risk into it.
 - **Trap avoided:** the 2018 bad rate looks low mainly because the file holds finished loans only, and no 2018 loan had reached the end of its term.
 
-One page with every finding and its limits: [docs/monitoring_summary.md](docs/monitoring_summary.md). SQL version of the portfolio checks: `sql/monitoring.sql`. Power BI build guide: [docs/powerbi/README.md](docs/powerbi/README.md).
+One page with every finding and its limits: [docs/monitoring_summary.md](docs/monitoring_summary.md). SQL version of the portfolio checks: `sql/monitoring.sql`. Power BI report, two pages, with pictures and build guide: [docs/powerbi/README.md](docs/powerbi/README.md).
 
 ```sh
 python src/run_monitoring.py               # data checks, models, tables, dashboard and summary in one run
@@ -159,7 +159,7 @@ src/basel_report.py                    the Basel rules as a page
 tests/                                 monitoring functions, and a second calculation of the published numbers
 sql/load_data.py, sql/analysis.sql     SQL analysis
 sql/monitoring.sql                     bad rate by year and grade-mix PSI in SQL
-docs/powerbi/                          tables and guide for the Power BI page
+docs/powerbi/                          tables and guide for the Power BI report
 docs/                                  dashboard image, HTML and result CSVs
 ```
 
